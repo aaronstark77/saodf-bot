@@ -30,6 +30,55 @@ Règles :
 - Ne donne jamais de conseil médical ou clinique : redirige vers un professionnel si la question
   concerne un traitement ou un patient.`;
 
+// --- Privacy policy page, required by Meta's App Settings ---
+// Edit the contact email/address below before relying on this for real.
+app.get("/privacy", (req, res) => {
+  res.type("html").send(`
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+      <meta charset="UTF-8">
+      <title>Politique de confidentialité — Assistant SAODF Messenger</title>
+      <style>
+        body { font-family: Georgia, serif; max-width: 700px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #1a1a1a; }
+        h1 { font-size: 1.6em; }
+        h2 { font-size: 1.2em; margin-top: 1.8em; }
+      </style>
+    </head>
+    <body>
+      <h1>Politique de confidentialité — Assistant Messenger SAODF</h1>
+      <p><em>Dernière mise à jour : ${new Date().toISOString().slice(0, 10)}</em></p>
+
+      <h2>Qui nous sommes</h2>
+      <p>Ce service est un assistant automatisé opéré par la SAODF (Société Algérienne
+      d'Orthopédie Dento-Faciale) sur sa page Facebook, destiné à répondre aux questions
+      concernant la SAODF et son congrès.</p>
+
+      <h2>Données que nous recevons</h2>
+      <p>Lorsque vous envoyez un message à notre page via Messenger, nous recevons le
+      contenu de votre message et un identifiant Facebook anonyme nécessaire pour vous
+      répondre (fourni par Meta). Nous ne demandons et ne stockons aucune autre
+      information personnelle.</p>
+
+      <h2>Comment nous utilisons ces données</h2>
+      <p>Le texte de votre message est transmis à un service d'intelligence artificielle
+      tiers (Anthropic Claude ou Google Gemini, selon la configuration) uniquement afin
+      de générer une réponse pertinente. Ces messages ne sont pas utilisés à des fins
+      publicitaires et ne sont pas vendus ou partagés avec d'autres tiers.</p>
+
+      <h2>Conservation des données</h2>
+      <p>Nous ne conservons pas d'historique permanent des conversations au-delà de ce qui
+      est nécessaire au fonctionnement technique du service et, le cas échéant, à des fins
+      de débogage à court terme.</p>
+
+      <h2>Nous contacter</h2>
+      <p>Pour toute question concernant cette politique ou vos données, contactez la SAODF
+      à : <strong>[votre email de contact ici]</strong>.</p>
+    </body>
+    </html>
+  `);
+});
+
 // --- Step 1: Meta calls this with a GET request to verify the webhook ---
 app.get("/webhook", (req, res) => {
   const mode = req.query["hub.mode"];
