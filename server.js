@@ -47,6 +47,7 @@ app.get("/webhook", (req, res) => {
 // --- Step 2: Meta POSTs incoming Messenger events here ---
 app.post("/webhook", async (req, res) => {
   const body = req.body;
+  console.log("Webhook event received:", JSON.stringify(body));
 
   if (body.object !== "page") {
     return res.sendStatus(404);
@@ -60,10 +61,12 @@ app.post("/webhook", async (req, res) => {
     if (event?.message?.text) {
       const senderId = event.sender.id;
       const userText = event.message.text;
+      console.log(`Message from ${senderId}: ${userText}`);
 
       try {
         const reply =
           AI_PROVIDER === "gemini" ? await askGemini(userText) : await askClaude(userText);
+        console.log(`Replying with (${AI_PROVIDER}):`, reply);
         await sendMessage(senderId, reply);
       } catch (err) {
         console.error("Error handling message:", err);
@@ -72,6 +75,8 @@ app.post("/webhook", async (req, res) => {
           "Désolé, une erreur est survenue. Merci de réessayer un peu plus tard."
         );
       }
+    } else {
+      console.log("Event had no message.text (could be a delivery/read receipt, etc.)");
     }
   }
 });
@@ -128,7 +133,7 @@ async function askGemini(userText) {
 
 async function sendMessage(recipientId, text) {
   const url = `https://graph.facebook.com/v21.0/me/messages?access_token=${PAGE_ACCESS_TOKEN}`;
-  await fetch(url, {
+  const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -136,6 +141,11 @@ async function sendMessage(recipientId, text) {
       message: { text },
     }),
   });
+
+  if (!response.ok) {
+    const errorBody = await response.text();
+    console.error(`Graph API send failed (${response.status}):`, errorBody);
+  }
 }
 
 const PORT = process.env.PORT || 3000;
