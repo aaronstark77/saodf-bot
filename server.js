@@ -73,7 +73,7 @@ app.get("/privacy", (req, res) => {
 
       <h2>Nous contacter</h2>
       <p>Pour toute question concernant cette politique ou vos données, contactez la SAODF
-      à : <strong>[votre email de contact ici]</strong>.</p>
+      à : <strong>[aaronstark77@gmail.com]</strong>.</p>
     </body>
     </html>
   `);
