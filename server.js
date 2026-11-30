@@ -9,6 +9,12 @@ app.use(express.json());
 const VERIFY_TOKEN = process.env.VERIFY_TOKEN;
 const PAGE_ACCESS_TOKEN = process.env.PAGE_ACCESS_TOKEN;
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+
+// Which model answers messages: "anthropic" (Claude) or "gemini" (Google).
+// Defaults to gemini if a GEMINI_API_KEY is set and AI_PROVIDER isn't specified,
+// otherwise falls back to anthropic.
+const AI_PROVIDER = process.env.AI_PROVIDER || (GEMINI_API_KEY ? "gemini" : "anthropic");
 
 // --- Customize this with real SAODF / congress info (dates, registration, venue, program, fees) ---
 const SYSTEM_PROMPT = `Tu es l'assistant Messenger officiel de la SAODF (Société Algérienne d'Orthopédie Dento-Faciale).
@@ -56,7 +62,8 @@ app.post("/webhook", async (req, res) => {
       const userText = event.message.text;
 
       try {
-        const reply = await askClaude(userText);
+        const reply =
+          AI_PROVIDER === "gemini" ? await askGemini(userText) : await askClaude(userText);
         await sendMessage(senderId, reply);
       } catch (err) {
         console.error("Error handling message:", err);
@@ -92,6 +99,31 @@ async function askClaude(userText) {
   const data = await response.json();
   const textBlock = data.content?.find((b) => b.type === "text");
   return textBlock ? textBlock.text : "Désolé, je n'ai pas pu générer de réponse.";
+}
+
+async function askGemini(userText) {
+  // Model string: change to whichever Gemini model your API key has access to
+  // (check aistudio.google.com — free-tier quota varies by model).
+  const model = "gemini-2.5-flash";
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents: [{ role: "user", parts: [{ text: userText }] }],
+      generationConfig: { maxOutputTokens: 400 },
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Gemini API error: ${response.status}`);
+  }
+
+  const data = await response.json();
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  return text || "Désolé, je n'ai pas pu générer de réponse.";
 }
 
 async function sendMessage(recipientId, text) {

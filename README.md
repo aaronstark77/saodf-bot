@@ -25,6 +25,7 @@ simplest:
    - `VERIFY_TOKEN` — make up any random string
    - `PAGE_ACCESS_TOKEN` — from step 1
    - `ANTHROPIC_API_KEY` — from https://console.anthropic.com/settings/keys
+     (or use `GEMINI_API_KEY` instead — see "Using Gemini" below)
 5. Deploy. Render gives you a URL like `https://saodf-bot.onrender.com`.
 
 Note: Render's free tier spins down after ~15 minutes idle, so the very first
@@ -48,6 +49,20 @@ list. The more specifics you give it, the less it has to say "I'm not sure."
 
 Send a message to the SAODF Facebook Page from a personal account. You
 should get a Claude-generated reply within a couple of seconds.
+
+## Using Gemini instead of Claude (free tier)
+
+Google's Gemini API has a genuinely free tier (generous daily request limits
+on Gemini 2.5 Flash as of late 2026 — check current limits at
+aistudio.google.com, as they change over time).
+
+1. Go to https://aistudio.google.com, sign in, click **Get API Key**. No
+   credit card required for the free tier.
+2. In Render's Environment tab, add `GEMINI_API_KEY` with that key.
+3. Either leave `AI_PROVIDER` unset (the bot auto-selects Gemini when it
+   sees a `GEMINI_API_KEY`), or set `AI_PROVIDER=gemini` explicitly.
+4. You can keep `ANTHROPIC_API_KEY` set too and switch back anytime by
+   changing `AI_PROVIDER` to `anthropic` — no code changes needed either way.
 
 ## Going further (optional, still cheap)
 
